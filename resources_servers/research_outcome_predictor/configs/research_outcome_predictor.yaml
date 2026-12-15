@@ -1,0 +1,30 @@
+research_outcome_predictor:
+  resources_servers:
+    research_outcome_predictor:
+      entrypoint: app.py
+
+research_outcome_predictor_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: research_outcome_predictor
+      model_server:
+        type: responses_api_models
+        name: openai_model
+      datasets:
+      - name: train
+        type: example
+        jsonl_fpath: resources_servers/research_outcome_predictor/data/train.jsonl
+        license: Apache 2.0
+      - name: validation
+        type: example
+        jsonl_fpath: resources_servers/research_outcome_predictor/data/validation.jsonl
+        license: Apache 2.0
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/research_outcome_predictor/data/example.jsonl
+      - name: test
+        type: example
+        jsonl_fpath: resources_servers/research_outcome_predictor/data/test.jsonl

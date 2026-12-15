@@ -146,3 +146,36 @@ class TestApp:
         assert called_args_response.get("model") == "override_model"
 
         mock_response.assert_any_await(input="hello", model="override_model")
+
+    async def test_responses_normalizes_null_output_status(self, monkeypatch: MonkeyPatch) -> None:
+        server = self._setup_server()
+        client = TestClient(server.setup_webserver())
+        response_data = {
+            "id": "resp_reasoning",
+            "created_at": 1753983920.0,
+            "model": "dummy_model",
+            "object": "response",
+            "output": [
+                {
+                    "id": "rs_reasoning",
+                    "summary": [],
+                    "status": None,
+                    "type": "reasoning",
+                }
+            ],
+            "parallel_tool_calls": True,
+            "tool_choice": "auto",
+            "tools": [],
+        }
+        upstream_response = MagicMock()
+        upstream_response.model_dump.return_value = response_data
+        monkeypatch.setattr(
+            server._client.responses,
+            "create",
+            AsyncMock(return_value=upstream_response),
+        )
+
+        response = client.post("/v1/responses", json={"input": "hello"})
+
+        assert response.status_code == 200
+        assert response.json()["output"][0]["status"] == "completed"

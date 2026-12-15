@@ -45,7 +45,11 @@ class SimpleModelServer(SimpleResponsesAPIModel):
         body_dict = body.model_dump(exclude_unset=True)
         body_dict.setdefault("model", self.config.openai_model)
         openai_response = await self._client.responses.create(**body_dict)
-        return NeMoGymResponse(**openai_response.model_dump())
+        response_dict = openai_response.model_dump()
+        for item in response_dict.get("output", []):
+            if item.get("status") is None:
+                item["status"] = "completed"
+        return NeMoGymResponse(**response_dict)
 
     async def chat_completions(
         self, body: NeMoGymChatCompletionCreateParamsNonStreaming = Body()
